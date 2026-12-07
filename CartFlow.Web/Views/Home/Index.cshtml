@@ -8,7 +8,7 @@
     <section class="hero-section">
         <div class="hero-copy">
             <p class="section-label">CartFlow</p>
-            <h1>Your all-in-one shop for everything.</h1>
+            <h1>Your <span style="color: var(--accent);">all-in-one</span> shop for everything.</h1>
             <p>Browse our curated collection of products with fast checkout and reliable delivery.</p>
             <div class="action-row">
                 <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Browse products</a>
@@ -43,7 +43,7 @@
                 @foreach (var product in featured)
                 {
                     <div class="product-card" style="position:relative;">
-                        
+
                         @{
                             var favoritesCookie = Context.Request.Cookies["CartFlow_Favorites"];
                             var isFavorited = !string.IsNullOrEmpty(favoritesCookie) && favoritesCookie.Split(',').Contains(product.Id.ToString());
@@ -57,7 +57,7 @@
 
                         <div class="product-image">
                             <a href="@Url.Action("Details", "Products", new { id = product.Id })"
-                                   style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;text-decoration:none;overflow:hidden;">
+                               style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;text-decoration:none;overflow:hidden;">
                                 @if (!string.IsNullOrEmpty(product.ImageUrl))
                                 {
                                     <img src="@product.ImageUrl" alt="@product.Name"
@@ -98,7 +98,7 @@
                                 }
                             </div>
                             <div class="action-row">
-                                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
+                                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline add-to-cart-form">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="productId" value="@product.Id" />
                                     <input type="hidden" name="quantity" value="1" />
@@ -134,7 +134,7 @@
 <script>
     function toggleFavorite(productId) {
         var token = $('input[name="__RequestVerificationToken"]').val();
-        
+
         $.ajax({
             url: '/Products/ToggleFavorite',
             type: 'POST',

@@ -1,10 +1,10 @@
-using System.Security.Claims;
 using CartFlow.Data.Data;
 using CartFlow.Services.Interfaces;
-using CartFlow.Web.Models;
 using CartFlow.Services.Models;
+using CartFlow.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace CartFlow.Web.Controllers;
 
@@ -74,10 +74,24 @@ public class ProductsController(IProductService productService, AppDbContext con
         var dtos = (await reviewService.GetReviewsForProductAsync(product.Id)) ?? new List<ReviewDto>();
         viewModel.Reviews = dtos.ToList();
 
+        var related = await productService.GetRelatedAsync(product.Id, product.CategoryId, 4);
+        viewModel.RelatedProducts = related.Select(p => new ProductViewModel
+        {
+            Id = p.Id,
+            Name = p.Name,
+            Description = p.Description,
+            UnitPrice = p.UnitPrice,
+            StockQuantity = p.StockQuantity,
+            CategoryName = p.Category?.Name,
+            CategoryId = p.CategoryId,
+            ImageUrl = p.ProductImages?.FirstOrDefault()?.Image,
+            Initial = string.IsNullOrEmpty(p.Name) ? string.Empty : p.Name[0].ToString().ToUpper()
+        }).ToList();
+
         return View(viewModel);
     }
 
-    public async Task<IActionResult> Favorites()
+    public async Task<IActionResult> Wishlist()
     {
         var favoritesCookie = Request.Cookies[FavoritesCookieName];
         var favoriteIds = new List<int>();

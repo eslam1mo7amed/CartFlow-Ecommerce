@@ -1,8 +1,8 @@
 using CartFlow.Data.Data;
 using CartFlow.Data.Entities;
 using CartFlow.Services.Interfaces;
-using CartFlow.Web.Models;
 using CartFlow.Web.Extensions;
+using CartFlow.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -20,7 +20,7 @@ namespace CartFlow.Web.Controllers
             _cartService = cartService;
         }
 
-        
+
         public async Task<IActionResult> Index()
         {
             var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -45,11 +45,11 @@ namespace CartFlow.Web.Controllers
             // Load cart for authenticated user
             var cart = await _context.Carts
                 .Include(c => c.CartItems)
-                    .ThenInclude(ci => ci.Product)
-                        .ThenInclude(p => p.Category)
+                .ThenInclude(ci => ci.Product)
+                .ThenInclude(p => p.Category)
                 .Include(c => c.CartItems)
-                    .ThenInclude(ci => ci.Product)
-                        .ThenInclude(p => p.ProductImages)
+                .ThenInclude(ci => ci.Product)
+                .ThenInclude(p => p.ProductImages)
                 .FirstOrDefaultAsync(c => c.UserId == userId);
 
             if (cart != null)
@@ -62,8 +62,8 @@ namespace CartFlow.Web.Controllers
                     UnitPrice = ci.UnitPrice,
                     Quantity = ci.Quantity,
                     ImageUrl = ci.Product.ProductImages?.FirstOrDefault(pi => pi.IsPrimary)?.Image
-                        ?? ci.Product.ProductImages?.FirstOrDefault()?.Image
-                        ?? string.Empty
+                               ?? ci.Product.ProductImages?.FirstOrDefault()?.Image
+                               ?? string.Empty
                 }).ToList();
             }
 
@@ -86,10 +86,13 @@ namespace CartFlow.Web.Controllers
                 return NotFound();
             }
 
+            int cartCount;
+
             if (string.IsNullOrEmpty(userIdString))
             {
                 // Anonymous user: store cart in session
-                var sessionCart = HttpContext.Session.GetObject<List<CartItemViewModel>>("Cart") ?? new List<CartItemViewModel>();
+                var sessionCart = HttpContext.Session.GetObject<List<CartItemViewModel>>("Cart") ??
+                                  new List<CartItemViewModel>();
                 var existing = sessionCart.FirstOrDefault(ci => ci.ProductId == productId);
                 if (existing != null)
                 {
@@ -112,6 +115,7 @@ namespace CartFlow.Web.Controllers
                 }
 
                 HttpContext.Session.SetObject("Cart", sessionCart);
+                cartCount = sessionCart.Sum(ci => ci.Quantity);
             }
             else
             {
@@ -150,6 +154,15 @@ namespace CartFlow.Web.Controllers
                 }
 
                 await _context.SaveChangesAsync();
+
+                cartCount = await _context.CartItems
+                    .Where(ci => ci.CartId == cart.Id)
+                    .SumAsync(ci => ci.Quantity);
+            }
+
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return Json(new { success = true, cartCount });
             }
 
             // Return user to referring page when possible

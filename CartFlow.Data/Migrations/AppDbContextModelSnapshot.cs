@@ -446,7 +446,7 @@ namespace CartFlow.Data.Migrations
                     b.HasOne("CartFlow.Data.Entities.Order", "Order")
                         .WithMany("OrderItems")
                         .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("CartFlow.Data.Entities.Product", "Product")

@@ -18,13 +18,14 @@ builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 // Register Stripe payment service
-builder.Services.AddScoped<CartFlow.Services.Interfaces.IStripePaymentService, CartFlow.Services.Services.StripePaymentService>();
+builder.Services.AddScoped<CartFlow.Services.Interfaces.IPaymentService, CartFlow.Services.Services.StripePaymentService>();
 builder.Services.AddScoped<CartFlow.Services.Interfaces.IReviewService, CartFlow.Services.Services.ReviewService>();
 
 
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options => {
+    .AddCookie(options =>
+    {
         options.LoginPath = "/Account/SignIn";
         options.LogoutPath = "/Account/Logout";
         options.AccessDeniedPath = "/Account/SignIn";
