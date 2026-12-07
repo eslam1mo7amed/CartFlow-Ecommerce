@@ -76,8 +76,8 @@
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/4bdurahmann/ecommerce-app.git
-cd ecommerce-app
+git clone https://github.com/eslam1mo7amed/CartFlow-Ecommerce.git
+cd CartFlow-Ecommerce
 ```
 
 **2. Start SQL Server (Docker)**
